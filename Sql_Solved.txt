@@ -1,0 +1,539 @@
+Q1 ⭐⭐⭐Tables
+
+FactSales
+---------------------------------------
+|CustomerID|ProductID|Amount|
+
+DimCustomer
+---------------------------------------
+|CustomerID|CustomerName|
+
+Question
+
+Top 5 customers by total sales with customer name.
+
+
+WITH FactTable AS(
+	SELECT CustomerID,
+		SUM(Amount) total_sales
+	FROM FactSales
+	GROUP BY CustomerID
+),
+FinalTable AS(
+	SELECT *
+	FROM FactTable
+	ORDER BY total_sales DESC
+	LIMIT 5
+)
+
+SELECT * 
+FROM FinalTable e
+JOIN DimCustomer a
+ON e.CustomerID = a.CustomerID 
+
+
+
+==================================================
+
+
+
+Q2 ⭐⭐⭐
+
+Employee Table
+---------------------------------------
+|EmpID|Department|Salary|
+
+Question
+Department-wise second highest salary.
+(Duplicate salary correctly handle honi chahiye.)
+
+
+WITH Emp_Table AS(
+	SELECT Department,
+	ROW_NUMBER() OVER(PARTITION BY Department ORDER BY salary DESC) as rn
+	
+)
+SELECT * FROM Emp_Table WHERE rn =2
+
+==================================================
+
+Q3 ⭐⭐⭐⭐
+
+Orders
+---------------------------------------
+|CustomerID|OrderDate|Amount|
+
+Question
+Har customer ka latest order.
+
+WITH Ord_Table AS(
+	SELECT *, ROW_NUMBER() OVER(PARTITION BY CustomerID ORDER BY Date DESC) as rn
+	FROM Order
+)
+
+SELECT * FROM Ord_Table WHERE rn = 1
+
+==================================================
+
+Q4 ⭐⭐⭐⭐
+
+Sales
+---------------------------------------
+|CustomerID|Category|Amount|
+
+Question
+
+Output
+---------------------------------------
+|Customer|Electronics|Furniture|Grocery|
+
+
+SELECT * FROM(
+	SELECT 
+		CustomerID,
+		Category,
+		Amount
+	FROM	Sales
+)as Sales1
+
+PIVOT(
+	SUM(Amount)
+
+	FOR Category IN
+	(
+		Electronics,
+		Furniture,
+		Grocery
+	)
+)as PivotTable
+
+==================================================
+
+Q5 ⭐⭐⭐⭐⭐
+
+Employee
+---------------------------------------
+|EmpID|ManagerID|EmployeeName|
+
+Question
+Employee Name aur Manager Name.
+
+WITH Recursive EmployeeHierarchy AS(
+	SELECT 
+		EmpID,
+		EmpName,
+		ManagerID
+	FROM Employee
+	WHERE ManagerID IS NULL
+
+	UNION ALL
+
+	SELECT
+		e.EmpID,
+		e.EmpName,
+		e.ManagerID
+	FROM Employee e
+	JOIN EmployeeHierarchy f
+	ON e.EmpID = f.EmpID
+)
+
+SELECT * FROM EmployeeHierarchy
+
+
+------------------------------
+
+
+SELECT
+	e.EmployeeName,
+	m.EmployeeName AS ManagerName
+FROM Employee e
+LEFT JOIN Employee m
+ON e.ManagerID=m.EmpID;
+
+==================================================
+
+Q6 ⭐⭐⭐⭐
+
+FactSales
+---------------------------------------
+|CustomerID|Amount|Discount|
+
+Question
+Net Amount nikalo.
+(Discount NULL ho sakta hai.)
+
+
+SELECT
+	CustomerID,
+	Amount - Coalesce(Discount,0) as NetAmount
+FROM FactSales
+
+==================================================
+
+Q7 ⭐⭐⭐⭐
+
+Employee
+---------------------------------------
+|Department|Salary|
+
+Question
+Department-wise Top 3 salaries.
+Duplicate salary correctly handle honi chahiye.
+
+WITH Emp_Table AS(
+	SELECT *, DENSE_RANK() OVER(PARTITION BY Department ORDER BY Salary DESC) as rn
+	FROM Employee
+)
+
+SELECT * FROM Emp_Table WHERE rn <= 3
+
+==================================================
+
+Q8 ⭐⭐⭐⭐⭐ (Real Azure)
+
+FactSales
+---------------------------------------
+|CustomerID|OrderDate|Amount|
+
+Question
+Har customer ka running revenue.
+
+	SELECT 
+	Customer,
+	SUM(Amount) as Revenue
+	FROM FactSales
+	GROUP BY Customer
+
+--------------------------
+
+SELECT
+	CustomerID,
+	OrderDate,
+	Amount,
+	SUM(Amount)
+	OVER
+	(
+		PARTITION BY CustomerID
+		ORDER BY OrderDate
+	)AS RunningRevenue
+FROM FactSales;
+
+==================================================
+
+Q9 ⭐⭐⭐⭐
+
+Sales
+---------------------------------------
+|CustomerID|Amount|
+
+Question
+Jin customers ki total sales 50,000 se zyada hai unke naam dikhao.
+
+SELECT CustomerID, SUM(
+	CASE
+	WHEN Sales > 50000
+	THEN Amount
+	Else 0
+	END
+)as Total_Sales
+
+
+--------------------
+ Corrected
+------------------
+
+SELECT
+CustomerID,
+SUM(Amount) AS TotalSales
+FROM Sales
+GROUP BY CustomerID
+HAVING SUM(Amount)>50000;
+
+==================================================
+
+Q10 ⭐⭐⭐⭐⭐ (Microsoft Style)
+
+Employee
+---------------------------------------
+|EmpID|Department|JoinDate|
+
+Question
+Latest joined employee of every department.
+
+WITH Emp_Table AS(
+	SELECT *,ROW_NUMBER() OVER(PARTITION BY Department ORDER BY JoinDate) as rn
+	FROM Employee
+)
+
+SELECT * FROM Emp_Table
+
+--------------
+WITH cte AS
+  (
+    SELECT *,
+    ROW_NUMBER()
+    OVER(
+	PARTITION BY Department
+	ORDER BY JoinDate DESC
+	) rn
+  FROM Employee
+)
+SELECT *
+FROM cte
+WHERE rn=1;
+
+
+==================================================
+
+
+RounD 2
+-----------
+
+Q11 ⭐⭐⭐⭐⭐ (Real Azure)
+
+Tables:
+
+FactSales
+-----------------------
+CustomerID
+ProductID
+Amount
+
+DimCustomer
+-----------------------
+CustomerID
+CustomerName
+
+Business Requirement:
+
+Management ko Top 3 customers chahiye jinhone sabse zyada spend kiya hai. Report me Customer Name aur Total Spend dono hone chahiye.
+
+With Sales_Table AS(
+	SELECT CustomerID, SUM(Amount) AS total_spend
+	FROM FactSales
+	GROUP BY CustomerID
+),
+Final_Table AS(
+	SELECT *
+	FROM Sales_Table
+	ORDER BY total_spend DESC
+	LIMIT 3
+)
+
+SELECT Name, total_spend FROM Final_Table
+
+SELECT
+    d.CustomerName,
+    f.total_spend
+FROM Final_Table f
+JOIN DimCustomer d
+ON f.CustomerID=d.CustomerID;
+
+===================================================================
+
+Q12 ⭐⭐⭐⭐⭐
+
+Employee
+-----------------
+EmpID
+Department
+Salary
+JoinDate
+
+Business Requirement:
+
+Har department me latest joined employee ka naam aur salary dikhao.
+
+
+WITH Table1 AS(
+	SELECT *,ROW_NUMBER() OVER(PARTITION BY Department ORDER BY Join Date DESC) as rn FROM Employee
+)
+SELECT * FROM Table1 rn = 1
+
+
+===================================================================
+
+
+Q13 ⭐⭐⭐⭐⭐
+
+Orders
+--------------------------
+CustomerID
+OrderDate
+Amount
+
+Business Requirement:
+
+Har customer ka running order amount dikhao.
+
+SELECT CustomerID,
+	SUM(AMOUNT) OVER(PARTITION BY CustomerID ORDER BY OrderDate) as rn FROM Orders
+
+===================================================================
+
+Q14 ⭐⭐⭐⭐
+
+Sales
+----------------------------
+CustomerID
+Category
+Amount
+
+Business Requirement:
+
+Ek report banao jisme har customer ke liye:
+
+Electronics Spend
+Grocery Spend
+Furniture Spend
+
+Ek hi row me aaye.
+
+
+SELECT * FROM(
+	SELECT
+		CustomerID,
+		Category,
+		Amount
+	FROM Sales
+)as Table1
+
+PIVOT 
+(
+	SELECT
+	SUM(Amount)
+
+	FOR Category IN
+	(
+		Electronics,
+		Grocery,
+		Furniture
+	)
+)AS PivotTable
+
+
+===================================================================
+
+Q15 ⭐⭐⭐⭐⭐
+
+Employee
+
+EmpID
+ManagerID
+EmployeeName
+
+Business Requirement:
+
+Employee Name aur uske Manager ka naam dikhao.
+
+
+SELECT 
+	e.EmployeeName,
+	m.EmployeeName as ManagerName
+	FROM Employee e
+	LEFT JOIN Employee m
+	ON e.EmpID = d.EmpID
+FROM Employee
+
+===================================================================
+
+Q16 ⭐⭐⭐⭐⭐
+
+FactSales
+
+CustomerID
+Amount
+Discount
+
+Business Requirement:
+
+Net Amount nikalo.
+Agar Discount NULL ho to usse 0 treat karo.
+
+
+SELECT CustomerID,
+	Amount - COALESCE(Discount,0) as Net_Amount
+FROM FactSales;
+
+===================================================================
+
+Q17 ⭐⭐⭐⭐⭐
+
+Employee
+
+Department
+Salary
+
+Business Requirement:
+
+Har department ki Top 2 distinct salaries dikhao.
+
+WITH Emp_Table AS(
+	SELECT *, DENSE_RANK() OVER(PARTITON BY Department ORDER BY Salary DESC) as rn
+	FROM Employee	
+)
+SELECT * FROM Emp_Table WHERE rn <= 2
+
+
+===================================================================
+
+Q18 ⭐⭐⭐⭐⭐
+
+Orders
+---------------------------
+CustomerID
+OrderDate
+Amount
+
+Business Requirement:
+
+Har customer ka second latest order dikhao.
+
+WITH Ord_Table AS(
+	SELECT *, ROW_NUMBER() OVER(PARTITION BY CustomerID ORDER BY OrderDate DESC) as rn
+	FROM Orders
+)
+
+SELECT * FROM Ord_Table WHERE rn = 2
+
+===================================================================
+
+Q19 ⭐⭐⭐⭐
+
+Sales
+
+CustomerID
+Amount
+
+Business Requirement:
+
+Sirf un customers ko dikhao jinki total sales 1 lakh se zyada hai.
+
+WITH Sales1 AS(
+	SELECT CustomerID,
+	SUM(Amount) as total_sales
+	FROM Sales
+	GROUP BY CustomerID
+)
+SELECT * FROM Sales1 WHERE total_sales > 100000
+
+
+
+===================================================================
+
+Q20 ⭐⭐⭐⭐⭐ (Microsoft Style)
+
+Employee
+
+Department
+Salary
+
+Business Requirement:
+
+Har department ka highest salary employee.
+
+WITH Emp_Table AS(
+	SELECT *, ROW_NUMBER() OVER (PARTITION BY Department ORDER BY Salary DESC) as rn
+	FROM Employee
+)
+SELECT * FROM Emp_Table rn = 1
