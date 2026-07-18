@@ -1,0 +1,1782 @@
+⭐ Real Interview Questions
+
+Ab main wahi questions dunga jo Microsoft, TCS, Accenture, Cognizant, Capgemini, Deloitte, EY, PwC me frequently puchte hain.
+
+Level 1
+Q1. Customer-wise total sales.
+
+	SELECT c.CustomerName, SUM(o.Amount) 
+	FROM Customer c
+	JOIN Orders o
+	ON c.CustomerID = o.CustomerID
+	GROUP BY c.CustomerName
+	
+Hint
+
+FactSales
+
+↓
+
+DimCustomer
+--------------------------------------------
+Q2 Category-wise revenue.
+
+	SELECT c.CategoryName, SUM()
+	FROM Category cat
+	JOIN
+	ON
+	GROUP BY c.CategoryName
+
+Hint
+---------
+FactSales
+↓
+DimProduct
+
+----------------------
+Q3.Month-wise sales.
+
+Hint
+----------
+FactSales
+↓
+DimDate
+
+-------------------------------
+Q4Store-wise total quantity.
+
+Hint
+----------
+FactSales
+↓
+DimStore
+
+----------------------------
+Q5
+Top 5 customers by revenue.
+
+Hint
+-------
+GROUP BY
+ORDER BY
+LIMIT
+
+------------------------------
+Q6 (Interview Favourite ⭐⭐⭐)
+Electronics category ki total sales.
+
+Hint
+----------
+FactSales
+↓
+DimProduct
+↓
+WHERE Category='Electronics'
+
+Q7 (Real Project Question)
+Delhi Store me Laptop kitna becha gaya?
+
+==================================
+
+Tables
+-------
+Sales
+| SaleID | CustomerID | ProductID | Amount |
+
+Customer
+| CustomerID | CustomerName |
+
+Product
+| ProductID | ProductName | Category |
+
+Top 5 customers by Electronics sales.
+
+	SELECT
+	    c.CustomerName,
+	    SUM(s.Amount) AS TotalSales
+	FROM Customer c
+	JOIN Sales s
+	ON c.CustomerID = s.CustomerID
+	JOIN Product p
+	ON s.ProductID = p.ProductID
+	WHERE p.Category = 'Electronics'
+	GROUP BY c.CustomerName
+	ORDER BY TotalSales DESC
+	LIMIT 5;
+
+Dimension Table -  SaleID, CustomerID, ProductID, CustomerName, ProductName
+Fact Table - Amount
+Join Count - 2
+
+
+SELECT *(
+SELECT *, ROW() OVER(PARTITION BY Customer ORDER BY OrderDate DESC) rn
+FROM Orders
+)t
+WHERE rn = 1;
+
+
+SELECT *,ROW_NUMBER() OVER(
+	PARTITION BY Customer ORDER BY OrderDate DESC)
+
+
+ROW_NUMBER() kab use karoge?
+
+Answer:
+
+✅ Har customer ka latest order.
+✅ Har employee ki latest salary.
+✅ Har product ka highest sale.
+✅ Duplicate records remove karna.
+✅ Top N per group.
+
+Ye 5 use cases almost har interview me aate hain.
+
+
+If ROW_NUMBER() : Aman 10000, coz use matter nahi karta
+If RANK() : NULL, ya kuch b nahi, coz 2nd position skipped he
+If DENSE_RANK() : Rahul 9000.
+
+| Situation                		| Function       	|
+| ------------------------ 	| -------------- 	|
+| Har row ko unique number 	| `ROW_NUMBER()` |
+| Competition ranking      	| `RANK()`       	|
+| Actual distinct ranking  	| `DENSE_RANK()` 	|
+
+
+
+=======================================
+
+Dataset
+
+Ye table poori practice me use hogi.
+
+Employee
+EmpID	Employee	Department	Salary	JoinDate
+1	Yash	IT		90000	2023-01-15
+2	Aman	IT		90000	2023-03-10
+3	Rahul	IT		80000	2022-05-20
+4	Priya	HR		70000	2021-02-11
+5	Riya	HR		70000	2024-01-05
+6	Karan	HR		60000	2022-10-18
+7	Neha	Finance		95000	2020-06-15
+8	Rohit	Finance		90000	2021-08-01
+9	Ankit	Finance		85000	2023-11-25
+🟢 Level 1 (Warm-up)
+
+Ye questions bina soche aane chahiye.
+
+Q1. Har department me employees ko salary ke hisaab se numbering do.
+	SELECT
+	    Employee,
+	    Department,
+	    Salary,
+	    ROW_NUMBER() OVER(
+	        PARTITION BY Department
+	        ORDER BY Salary
+	    ) AS rn
+	FROM Employee;
+
+Q2. Har department ka highest salary employee nikalo.
+	SELECT Employee FROM(
+	SELECT *, ROW_NUMBER() OVER(PARTITION BY department ORDER BY salary DESC) as rn FROM Employee) WHERE rn = 1;
+
+Q3. Har department ka lowest salary employee nikalo.
+	SELECT Employee FROM(
+	SELECT *, ROW_NUMBER() OVER(PARTITION BY department ORDER BY salary)as rn FROM Employee) WHERE rn = 1;
+
+Q4. Har department ka latest joined employee nikalo.
+	SELECT Employee FROM(
+	SELECT *, ROW_NUMBER() OVER(PARTITION BY department ORDER BY Join_Date DESC) as rn FROM Employee) WHERE rn = 1;
+
+
+Q5. Har department ka oldest employee nikalo.
+	SELECT Employee FROM(
+	SELECT *, ROW_NUMBER() OVER(PARTITION BY department ORDER BY Join_Date) as rn FROM Employee) WHERE rn = 1;
+
+================================================================
+
+Question
+↓
+Partition
+↓
+Sort
+↓
+Row Number
+↓
+WHERE rn=1
+
+===================================================================
+🟡 Level 2 (Ranking)
+
+Q6. Har department me salary ranking dikhao.
+(Duplicate salary same rank honi chahiye.)
+	SELECT *,
+	       RANK() OVER(
+	           PARTITION BY Department
+	           ORDER BY Salary DESC
+	       ) AS rn
+	FROM Employee;
+
+Q7. Har department me dense ranking dikhao.
+	SELECT *,
+	       DENSE_RANK() OVER(
+	           PARTITION BY Department
+	           ORDER BY Salary DESC
+	       ) AS rn
+	FROM Employee;
+
+Q8. Har department ka second highest salary employee.
+⚠️ Duplicate salary ko correctly handle karna hai.
+	SELECT *
+	FROM
+	(
+		SELECT *,
+		DENSE_RANK() OVER(
+		PARTITION BY Department
+		ORDER BY Salary DESC
+	) dr
+	FROM Employee
+	)t
+	WHERE dr=2;
+
+Q9. Har department ke Top 2 salaries dikhao.
+	SELECT *
+	FROM
+		(
+		SELECT *,
+		ROW_NUMBER() OVER(
+		PARTITION BY Department
+		ORDER BY Salary DESC
+		) rn
+	FROM Employee
+	)t
+	WHERE rn<=2;
+
+Q10. Har department ke Top 3 employees (salary ke basis par).
+	SELECT *
+	FROM
+		(
+		SELECT *,
+		ROW_NUMBER() OVER(
+		PARTITION BY Department
+		ORDER BY Salary DESC
+		) rn
+	FROM Employee
+	)t
+	WHERE rn<=3;
+
+===============================================================
+
+Question
+↓
+Per Group?
+↓
+PARTITION BY
+↓
+Sorting kis basis pe?
+↓
+ORDER BY
+↓
+Unique chahiye?
+↓
+ROW_NUMBER
+
+Duplicate same?
+↓
+RANK / DENSE_RANK
+
+Kitne chahiye?
+↓
+WHERE rn<=N
+
+====================================================
+
+Q1. Top 3 employees in every department
+
+Answer format:
+
+PARTITION BY  department
+ORDER BY Salary DESC
+Function = ROW_NUMBER()
+WHERE rn<=3
+-------------------------------------
+Q2. Second highest salary in every department
+
+PARTITION BY  department
+ORDER BY Salary DESC
+Function = DENSE_RANK()
+WHERE rn<=2
+
+------------------------------------
+Q3. Latest joined employee in every department
+
+PARTITION BY  department
+ORDER BY Join_Date DESC
+Function = ROW_NUMBER()
+WHERE rn=1
+
+Q4
+
+Question:
+
+Employees ki salary ranking (duplicate salary same rank)
+
+PARTITION BY  department
+ORDER BY Salary DESC
+Function = RANK()
+
+=====================================================
+
+⭐ Interview Set 1
+Table
+
+Employee
+
+EmpID	Employee	Department	Salary	JoinDate
+1	Yash	IT		90000	2023-01-15
+2	Aman	IT		90000	2023-03-10
+3	Rahul	IT		80000	2022-05-20
+4	Priya	HR		70000	2021-02-11
+5	Riya	HR		70000	2024-01-05
+6	Karan	HR		60000	2022-10-18
+7	Neha	Finance		95000	2020-06-15
+8	Rohit	Finance		90000	2021-08-01
+9	Ankit	Finance		85000	2023-11-25
+
+Q1 Department-wise highest salary.
+
+	SELECT * FROM(
+	SELECT *,ROW_NUMBER() OVER (PARTITION BY Department ORDER BY Salary DESC) rn FROM EMPLOYEE)t where rn = 1
+
+Q2 Department-wise second highest salary.
+(Handle duplicates.)
+	SELECT * FROM(
+	SELECT *,DENSE_RANK() OVER (PARTITION BY Department ORDER BY Salary DESC) rn FROM EMPLOYEE)t where rn = 2
+
+
+Q3 Department-wise Top 2 salaries.
+
+	SELECT * FROM(
+	SELECT *,DENSE_RANK() OVER (PARTITION BY Department ORDER BY Salary DESC) rn FROM EMPLOYEE)t where rn <= 2
+
+
+Q4 Latest joined employee of every department.
+
+	SELECT * FROM(
+	SELECT *,ROW_NUMBER() OVER(PARTITION BY Department ORDER BY Join_Date DESC) as rn FROM Employee) WHERE rn =1 
+
+
+Q5 Oldest employee of every department.
+
+	SELECT * FROM(
+	SELECT *,ROW_NUMBER() OVER(PARTITION BY Department ORDER BY Join_Date) as rn FROM Employee) WHERE rn =1 
+
+
+Q6 IT department ke Top 2 salaries.
+	SELECT * FROM(
+	SELECT *,ROW_NUMBER() OVER(ORDER BY Salary DESC) as rn FROM Employee  WHERE Department = 'IT') AND rn =2 
+
+	SELECT *	
+	FROM (
+	    SELECT *,
+	           DENSE_RANK() OVER(
+	               PARTITION BY Department
+	               ORDER BY Salary DESC
+	           ) AS rn
+	    FROM Employee
+	) t	
+	WHERE Department='IT'
+	AND rn<=2;
+
+
+Q7 HR department ka second highest salary.
+
+	SELECT *
+	FROM (
+	    SELECT *,
+	           DENSE_RANK() OVER(
+	               PARTITION BY Department
+	               ORDER BY Salary DESC
+	           ) rn
+	    FROM Employee
+	) t
+	WHERE Department='HR'
+	AND rn=2;
+
+Q8. (Microsoft Favourite)
+
+Department-wise highest salary employee aur uski salary dono dikhao.
+
+	SELECT
+	    Department,
+	    Employee,
+	    Salary
+	FROM
+	(
+	    SELECT *,
+	           ROW_NUMBER() OVER(
+	               PARTITION BY Department
+	               ORDER BY Salary DESC
+	           ) AS rn
+	    FROM Employee
+	) t
+	WHERE rn = 1;	
+
+====================================================
+
+| Question                                          		| Function       |
+| ------------------------------------------------- 	| -------------- |
+| **Highest employee** (sirf ek chahiye)            	| `ROW_NUMBER()` |
+| **Highest salary employee(s)** (ties bhi chahiye) 	| `DENSE_RANK()` |
+| **Second highest salary**                         		| `DENSE_RANK()` |
+| **Top N employees**                               		| `ROW_NUMBER()` |
+| **Top N salary levels**                           		| `DENSE_RANK()` |
+
+
+
+=====================================================
+🟠 Level 3 (LAG & LEAD)
+
+Ab maan lo table hai.
+
+Month	Sales
+Jan	100
+Feb	120
+Mar	150
+Apr	140
+May	180
+
+Q11. Har month ki previous month sales dikhao.
+		SELECT *,LAG('Sales') OVER(PARTITION BY Month Order BY Sales)as Previous_sales FROM Employee
+
+Q12. Har month ki next month sales dikhao.
+		SELECT *,LEAD('Sales') OVER(PARTITION BY Month Order BY Sales)as Next_Month FROM Employee
+
+Q13
+
+Month-over-Month growth nikalo.
+
+Expected
+
+Month	Sales	Previous	Growth
+Feb	120	100	20
+
+		SELECT Month,Sales,LAG('Sales') OVER(Order BY Sales)as Previous, Sales - LAG('Sales') OVER('Order BY Sales') as Growth  FROM Employee
+
+
+Q14 Kis month me sales previous month se kam hui?
+
+		SELECT Month,Sales,Sales - LAG('Sales') OVER('Order BY Sales') as Growth  FROM Employee
+
+
+🔴 Level 4 (Real Azure Interview)
+
+Sales Table
+
+Customer	Product	Amount	OrderDate
+Yash	Laptop	50000	2025-01-01
+Yash	Mouse	1000	2025-01-10
+Yash	Keyboard	3000	2025-01-15
+Aman	Laptop	55000	2025-01-05
+Aman	Bag	2500	2025-01-25
+
+Q15 ⭐Har customer ka latest order.
+	SELECT * FROM(
+	SELECT *,ROW_NUMBER(PARTITION BY Customer ORDER BY OrderDate DESC) as Latest FROM Sales)t WHERE Latest = 1
+
+	SELECT *
+	FROM (
+	    SELECT *,
+	           ROW_NUMBER() OVER(
+	               PARTITION BY Customer
+	               ORDER BY OrderDate DESC
+	           ) AS rn
+	    FROM Sales
+	) t
+	WHERE rn = 1;
+
+Q16 ⭐Har customer ka pehla order.
+	SELECT * FROM(
+	SELECT *,ROW_NUMBER(PARTITION BY Customer ORDER BY OrderDate) as first FROM Sales)t first Latest = 1
+
+
+Q17 ⭐⭐⭐Har customer ka second latest order.
+	SELECT * FROM(
+	SELECT *,ROW_NUMBER(PARTITION BY Customer ORDER BY OrderDate DESC) as Latest FROM Sales)t WHERE Latest = 2
+
+
+Q18 ⭐⭐⭐Har customer ka sabse mehenga order.
+	SELECT * FROM(
+	SELECT *,ROW_NUMBER(PARTITION BY Customer ORDER BY Salary DESC) as Latest FROM Sales)t WHERE Latest = 1
+
+	SELECT *
+	FROM (
+	    SELECT *,
+	           ROW_NUMBER() OVER(
+	               PARTITION BY Customer
+	               ORDER BY Amount DESC
+	           ) AS rn
+	    FROM Sales
+	) t
+	WHERE rn = 1;
+
+Q19 ⭐⭐⭐⭐Har customer ke Top 2 expensive orders.
+	SELECT * FROM(
+	SELECT *,ROW_NUMBER OVER (PARTITION BY Customer ORDER BY OrderDate DESC) as Latest FROM Sales)t WHERE Latest <=2 
+
+	SELECT *
+	FROM (
+	    SELECT *,
+	           ROW_NUMBER() OVER(
+	               PARTITION BY Customer
+	               ORDER BY Amount DESC
+	           ) AS rn
+	    FROM Sales
+	) t
+	WHERE rn <= 2;
+
+Q20 ⭐⭐⭐⭐⭐ (Microsoft Style)
+Latest order aur uske previous order ka amount ek hi row me dikhao.
+	SELECT * FROM(
+	SELECT *,LAG('Amount') OVER (PARTITION BY Customer ORDER BY OrderDate DESC) as Latest FROM Sales FROM Sales)t WHERE Latest = 1
+
+
+SELECT *
+FROM (
+    SELECT
+        Customer,
+        OrderDate,
+        Amount,
+        LAG(Amount) OVER(
+            PARTITION BY Customer
+            ORDER BY OrderDate DESC
+        ) AS PreviousAmount,
+        ROW_NUMBER() OVER(
+            PARTITION BY Customer
+            ORDER BY OrderDate DESC
+        ) AS rn
+    FROM Sales
+) t
+WHERE rn = 1;
+
+Hint:
+
+Expected Output
+
+Customer	Latest	Previous
+Yash	3000	1000
+Aman	2500	55000
+🔥 Level 5 (Boss Level)
+
+
+
+
+Har customer ke har order ke saath previous order ka amount aur difference dikhao.
+
+Expected Output
+
+Customer	OrderDate	Amount	PreviousAmount	Difference
+Yash	2025-01-01		500	NULL		NULL
+Yash	2025-01-10		700	500		200
+Yash	2025-01-20	400	700		-300
+Aman	2025-01-05	800	NULL		NULL
+Aman	2025-01-25		900	800		100
+Ye almost har experienced interview me puchte hain.
+
+
+
+
+
+Q21. Duplicate employees remove karo.
+	SELECT * FROM(
+	SELECT *, RANK() OVER (PARTITION BY Employee ORDER BY Salary DESC) AS rn FROM Employee)t WHERE rn = 1
+
+	SELECT *
+	FROM (
+	    SELECT *,
+	           ROW_NUMBER() OVER(
+	               PARTITION BY Employee, Salary
+	               ORDER BY EmpID
+	           ) AS rn
+	    FROM Employee
+	)t
+	WHERE rn = 1;
+
+Q22 Latest record per Employee rakho.
+	SELECT * FROM(
+	SELECT *, ROW_NUMBER() OVER (PARTITION BY Employee ORDER BY Salary DESC) AS Latest_Record FROM Employee)t WHERE Latest_Record = 1
+
+	SELECT *
+	FROM (
+	    SELECT *,
+	           ROW_NUMBER() OVER(
+	               PARTITION BY Employee
+	               ORDER BY UpdateDate DESC
+	           ) AS rn
+	    FROM EmployeeHistory
+	)t
+	WHERE rn=1;
+
+Q23Nth Highest Salary.
+(N user input hoga.)
+
+	SELECT *
+	FROM
+	(
+		SELECT *,
+		DENSE_RANK() OVER(
+		ORDER BY Salary DESC
+	) dr
+	FROM Employee
+	)t
+	WHERE dr=3;
+
+Q24. Top 3 salaries per department.
+	SELECT * FROM(
+	SELECT *, ROW_NUMBER() OVER (PARTITION BY Department ORDER BY Salary DESC) AS rn FROM Employee)t WHERE rn <= 3
+
+	SELECT *
+	FROM (
+	    SELECT *,
+	           DENSE_RANK() OVER(
+	               PARTITION BY Department
+	               ORDER BY Salary DESC
+	           ) dr
+	    FROM Employee
+	)t
+	WHERE dr<=3;
+
+Q25. Department-wise highest salary employee.
+	SELECT * FROM(
+	SELECT *, ROW_NUMBER() OVER (PARTITION BY Department ORDER BY Salary DESC) AS rn FROM Employee)t WHERE rn = 1
+
+
+=======================================================
+
+Q1. Har employee ki previous salary dikhao.
+	SELECT *(
+	SELECT *, LAG('Salary') OVER (PARTITION BY Employee) as Previous_Salary FROM Employee_Table)
+
+PARTITION BY = Employee
+
+ORDER BY = Salary
+
+Function = LAG
+
+Output kya hoga - Previous Salary ke ek row add ho jaega
+
+-----------------------------------------------
+Q2. Har department me previous joined employee ka JoinDate dikhao.
+	SELECT *(
+	SELECT *, LAG('Join_Date') OVER (PARTITION BY Employee ORDER BY Join_Date) as Previous_Joined_Employee FROM Employee_Table)
+
+	SELECT *,
+	       LAG(Join_Date) OVER(
+	           PARTITION BY Department
+	           ORDER BY Join_Date
+	       ) AS PreviousJoinDate
+	FROM Employee;
+
+PARTITION BY = Employee
+
+ORDER BY = Join_Date
+
+Function = LAG
+
+Output kya hoga - Previous Joined_Date ke ek row add ho jaega
+
+-------------------------------------------------
+Q3. Har customer ke previous order amount dikhao.
+	SELECT *(
+	SELECT *, LAG('Amount') OVER (PARTITION BY Employee ORDER BY Salary) as Previous_Amount FROM Employee_Table)
+
+
+	SELECT *,
+	       LAG(Amount) OVER(
+	           PARTITION BY Customer
+	           ORDER BY OrderDate
+	       ) AS PreviousAmount
+	FROM Orders;
+
+PARTITION BY = Employee
+
+ORDER BY = Salary
+
+Function = LAG
+
+Output kya hoga - Previous Order Amount ke ek row add ho jaega
+
+-----------------------------------------------------
+Q4. Har month ki previous month sales aur sales difference dikhao.
+
+Expected:
+
+Month	Sales	Previous	Difference
+Feb	120	100	20
+
+	SELECT Month, Sales,(
+	SELECT *, LAG('Salary') OVER (PARTITION BY Employee) as Previous_Salary FROM Employee_Table)
+
+
+Q5 ⭐⭐⭐⭐⭐ (Real Azure Interview)
+
+Sales Table
+
+Customer	OrderDate	Amount
+Yash	01-Jan		500
+Yash	10-Jan		700
+Yash	20-Jan		400
+Aman	05-Jan		800
+Aman	25-Jan		900
+
+Question: Har customer ke current order aur previous order ka amount ek hi row me dikhao.
+	SELECT *(
+	SELECT *, LAG('Amount') OVER (PARTITION BY Employee ORDER BY Salary) as Previous_Amount FROM Employee_Table)
+
+
+=======================================================
+
+Step 1: Tables kaun si hain?
+Step 2: Output kya chahiye?
+Step 3: GROUP BY lagega?
+Step 4: JOIN lagega?
+Step 5: Window Function lagega?
+Step 6: Agar Window Function hai:
+
+PARTITION BY = ?
+ORDER BY = ?
+Function = ?
+
+Step 7: Filter kahan lagega?
+WHERE
+HAVING
+Outer Query
+
+
+============================================================
+
+
+CTE (Common Table Expression)
+--------------------------------------
+
+Q1. Department-wise highest salary using CTE.
+	WITH cte AS(
+	SELECT *, ROW_NUMBER() OVER(PARTITION BY Department ORDER BY Salary DESC) AS rn FROM Employee)t)
+
+	SELECT Department, Salary FROM cte;
+
+
+	WITH cte AS (
+	    SELECT *,
+	           ROW_NUMBER() OVER(
+	               PARTITION BY Department
+	               ORDER BY Salary DESC
+	           ) AS rn
+	    FROM Employee
+	)
+
+	SELECT Department, Employee, Salary
+	FROM cte
+	WHERE rn = 1;
+	
+Q2. Customer-wise total spending using CTE.
+	WITH cte AS(
+		SELECT Customer, SUM(Amount) as Total_Spend
+		FROM Employee
+		GROUP BY Customer)
+
+	SELECT Total_Spend FROM cte;
+
+
+WITH cte AS (
+    SELECT Customer,
+           SUM(Amount) AS Total_Spend
+    FROM Sales
+    GROUP BY Customer
+)
+
+SELECT Customer,
+       Total_Spend
+FROM cte;
+
+
+Q3 Top 3 customers using CTE.
+	WITH cte AS(
+	SELECT *, ROW_NUMBER() OVER(PARTITION BY Customer ORDER BY Amount DESC) AS rn FROM Employee)t)
+
+	SELECT Customer FROM cte WHERE rn = 3;
+
+
+
+WITH cte AS (
+    SELECT Customer,
+           SUM(Amount) AS TotalSpend
+    FROM Sales
+    GROUP BY Customer
+)
+
+SELECT *
+FROM cte
+ORDER BY TotalSpend DESC
+LIMIT 3;
+
+
+Q4
+Department-wise second highest salary using CTE.
+	WITH cte AS(
+	SELECT *, ROW_NUMBER() OVER(PARTITION BY Department ORDER BY Salary DESC) AS rn FROM Employee)t)
+
+	SELECT Department, Salary FROM cte WHERE rn = 1;
+
+
+
+WITH cte AS (
+    SELECT *,
+           DENSE_RANK() OVER(
+               PARTITION BY Department
+               ORDER BY Salary DESC
+           ) AS rn
+    FROM Employee
+)
+
+SELECT *
+FROM cte
+WHERE rn = 2;
+
+
+Q5 ⭐
+
+Har customer ka latest order using CTE.
+	WITH cte AS(
+	SELECT *, ROW_NUMBER() OVER(PARTITION BY Customer ORDER BY OrderDate DESC) AS rn FROM Employee)t)
+
+	SELECT * FROM cte WHERE rn = 1;
+
+
+=======================================================
+Group BY
+------------------
+Customer-wise
+State-wise
+Department-wise
+Category-wise
+Product-wise
+Total
+Average
+Maximum
+Minimum
+Count
+
+
+Window Function
+--------------------
+Latest
+Previous
+Next
+Running Total
+Top
+Rank
+Dense Rank
+Row Number
+Nth
+First
+Last
+Lead
+Lag
+
+======================================
+
+Customer-wise total sales.
+GROUP BY
+
+Har customer ka latest order.
+Window Functions
+
+Top 3 products by revenue.
+Window Functions
+
+Har order ke saath customer ka total spend.
+Window Functions
+
+Department-wise highest salary.
+GROUP BY
+
+Har department ka second highest salary.
+Window Functions
+
+State-wise average sales.
+GROUP BY
+
+Previous order amount.
+Window Functions
+
+Running total sales.
+Window Functions
+
+Har customer ki order ranking.
+Window Functions
+
+====================================================
+
+1. Wise + Aggregate only
+   → GROUP BY
+
+2. Aggregate + Original rows
+   → WINDOW
+
+3. Latest / First / Previous / Next / Rank / Top N
+   → WINDOW
+
+4. Employee/Customer ka exact record chahiye
+   → WINDOW
+
+5. Sirf Total / Avg / Max / Min / Count
+   → GROUP BY
+
+
+=========================================================
+
+Sales Table
+
+Customer	Amount
+Yash	500
+Yash	300
+Aman	900
+Aman	200
+Rahul	700
+
+Question:
+
+Top 2 customers by total spending.
+
+WITH cte AS(
+	SELECT Customer,
+		SUM(Amount) as Total_Spending
+	FROM Sales
+	GROUP BY Customer
+)
+SELECT * FROM cte
+ORDER BY  Total_Spending DESC
+LIMIT 2;
+
+=======================================
+
+Top 2 customers nikalo, aur unka Average Order Value bhi dikhao.
+
+WITH CustomerData AS(
+	SELECT Customer,
+	SUM(SUM) AS Total_Spend,
+	AVG(SUM) AS Avg_Total
+),
+WITH TotalData AS(
+	SELECT *
+	FROM CustomerData
+	ORDER BY Total_Spend DESC
+	LIMIT 2
+)
+SELECT * FROM TotalData
+
+----------------------------------------------------------------
+
+FactSales
+---------------------------------------
+|CustomerID|ProductID|Amount|
+
+DimCustomer
+-----------------------------------------
+|CustomerID|CustomerName|State|
+
+
+Top 5 customers by revenue with customer names.
+
+WITH C_Revenue AS(
+	SELECT CustomerID,
+		SUM(Amount) AS Revenue
+	FROM FactSales
+	GROUP BY CustomerID
+),
+TopCustomer AS(
+	SELECT *
+	FROM C_Revenue
+	ORDER BY Revenue DESC
+	LIMIT 5
+)
+
+SELECT  a.CustomerID, b.Revenue
+FROM Revenue b
+JOIN DimCustomer a
+ON b.CustomerID = a.CustomerID
+
+===================================================
+
+🟢 Practice (Part 2)
+
+Ab sirf 3 questions. Is baar quantity nahi, quality.
+
+Q1. Customer-wise total sales nikalo.
+Uske baad Top 3 customers dikhao.
+Condition: 2 CTE use karne hain.
+
+WITH Sales_Table AS
+(
+    SELECT Customer,
+           SUM(Sales) AS Total_Sales
+    FROM Sales
+    GROUP BY Customer
+),
+Top_Customer AS
+(
+    SELECT *
+    FROM Sales_Table
+    ORDER BY Total_Sales DESC
+    LIMIT 3
+)
+
+SELECT *
+FROM Top_Customer;
+
+------------------------------------------------------------
+Q2
+
+Department-wise average salary nikalo.
+Uske baad sirf un departments ko dikhao jinki average salary > 80,000 hai.
+Condition: 2 CTE.
+
+WITH Average_Salary AS
+(
+    SELECT Department,
+           AVG(Salary) AS Avg_Salary
+    FROM Employee
+    GROUP BY Department
+),
+
+Filter_Dept AS
+(
+    SELECT *
+    FROM Average_Salary
+    WHERE Avg_Salary > 80000
+)
+
+SELECT *
+FROM Filter_Dept;
+
+---------------------------------------------------------------
+
+Q3 ⭐ (Azure Style)
+
+FactSales
+--------------------------
+|CustomerID|Amount|
+
+DimCustomer
+-----------------------------------
+|CustomerID|CustomerName|
+
+Pehle CustomerID-wise revenue nikalo.
+Phir Top 5 customers nikalo.
+Phir DimCustomer join karke CustomerName + Revenue dikhao.
+
+WITH Revenue_Table AS
+(
+    SELECT CustomerID,
+           SUM(Amount) AS Revenue
+    FROM FactSales
+    GROUP BY CustomerID
+),
+
+Top_Customer AS
+(
+    SELECT *
+    FROM Revenue_Table
+    ORDER BY Revenue DESC
+    LIMIT 5
+)
+
+SELECT
+    b.CustomerName,
+    a.Revenue
+FROM Top_Customer a
+JOIN DimCustomer b
+ON a.CustomerID = b.CustomerID;
+
+
+WITH Sales_Table AS(
+	SELECT Department,
+		SUM(Salary) as Total_Salary
+	FROM Employee
+	GROUP BY Department
+),
+Final_Table AS(
+	SELECT *
+	FROM Sales_Table
+	ORDER BY Total_Salary
+)
+
+SELECT * FROM Final_Table WHERE Total_Salary > 500000
+
+--------------------------------------------------
+
+WITH Department_Table AS(
+	SELECT *, ROW_NUMBER() OVER(PARTITION BY Department ORDER BY Salary DESC) as rn FROM Employee
+),
+Salary_Table(
+	SELECT *
+	FROM Department_Table
+	WHERE rn = 1
+)
+
+SELECT * FROM Salary_Table
+
+===============================================================
+
+Q1. Customer-wise total sales nikalo.
+Usme se Top 3 customers dikhao.
+
+WITH Customer_Sales AS(
+	SELECT Customer, SUM(Sales) as Total_Sales
+	FROM Customer
+	GROUP BY Customer
+),
+Actual_Data AS(
+	SELECT *
+	FROM Customer_Sales
+	ORDER BY Total_Sales DESC
+	LIMIT 3
+)
+SELECT * FROM Actual_Data;
+
+
+
+Q2. Department-wise average salary nikalo.
+Fir average salary 50,000 se zyada wale departments dikhao.
+
+WITH Average_Table AS(
+    SELECT
+        Department,
+        AVG(Salary) AS AvgSalary
+    FROM Employee
+    GROUP BY Department
+),
+
+Final_Table AS(
+    SELECT *
+    FROM Average_Table
+    WHERE AvgSalary>50000
+)
+
+SELECT *
+FROM Final_Table;
+
+
+Q3
+
+Har department me salary ranking banao.
+Fir sirf highest salary employee dikhao.
+
+WITH Ranking_Table AS
+(
+    SELECT *,
+           ROW_NUMBER() OVER(
+               PARTITION BY Department
+               ORDER BY Salary DESC
+           ) rn
+    FROM Employee
+),
+
+Final_Table AS
+(
+    SELECT *
+    FROM Ranking_Table
+    WHERE rn=1
+)
+
+SELECT *
+FROM Final_Table;
+
+
+Q4. Product-wise total sales nikalo.
+Fir Top 5 products dikhao.
+
+WITH Sales_Table AS(
+	SELECT Product, SUM(Sales) as Total_Sales
+	FROM Employee
+	GROUP BY Product
+),
+Final_Table AS(
+	SELECT *
+	FROM Sales_Table
+	ORDER BY Total_Sales DESC
+	LIMIT 5
+)
+
+SELECT * FROM Final_Table;
+
+
+
+Q5 ⭐⭐⭐ (Real Azure Interview)
+
+FactSales
+(CustomerID, ProductID, Amount)
+DimCustomer
+(CustomerID, CustomerName)
+
+Question:
+
+Customer-wise total sales nikalo.
+Top 3 customers nikalo.
+Customer ka naam bhi dikhao.
+
+With first_Table AS(
+	SELECT Customer,
+		SUM(Sales) as Total_Sales
+	FROM Employee
+	GROUP BY Customer
+),
+Second_Table AS(
+	SELECT *
+	FROM first_Table
+	ORDER BY Total_Sales DESC
+	LIMIT 3
+),
+Final AS
+(
+    SELECT
+        d.CustomerName,
+        t.TotalSales
+    FROM Second_Table t
+    JOIN DimCustomer d
+      ON t.CustomerID=d.CustomerID
+)
+
+SELECT * FROM Third_Table 
+
+
+👉 Isme 3 CTE lagenge.
+
+=========================================================
+
+Recursive CTE Table
+-----------------------
+
+
+WITH Recursive EmployeeHierarchy AS(
+
+	SELECT
+		EmpID,
+		EmpName,
+		ManagerID
+	FROM Employee
+	WHERE ManagerID IS NULL
+
+	UNION ALL
+
+	SELECT 
+		E.EmpID,
+		E.EmpName,
+		E.ManagerID
+	FROM Employee e
+	JOIN EmployeeHierarchy t
+	ON e.EmpID = t.EmpID
+)
+
+SELECT * FROM EmployeeHierarchy;
+
+-------------------------------------------
+
+Q1. Employee ka complete hierarchy print karni hai.
+Recursive CTE lagega ya nahi?
+
+Yes
+
+Q2. Folder structure:
+
+Root
+↓
+Data
+↓
+Raw
+↓
+2025
+↓
+July
+↓
+Files
+
+Recursive CTE? Confuse hu yaha
+
+Q3. Customer-wise total sales.
+
+Nahi
+
+Q4
+
+Category → Subcategory → Product
+
+Yes
+
+Q5 ⭐ (Interview)
+
+Employee ka manager, manager ka manager, aur top-level manager sab ek query me chahiye.
+
+Yes
+
+=========================================
+
+
+Hierarchy
+Parent → Child
+Tree
+Nested Levels
+Unlimited Levels
+↓
+Recursive CTE
+
+================================
+
+
+Q1. Har employee ki salary ka running total dikhao.
+
+SELECT
+    EmpID,
+    EmpName,
+    Salary,
+    SUM(Salary)
+    OVER(ORDER BY Salary) AS RunningTotal
+FROM Employee;
+
+Q2. Har customer ka running order amount dikhao.
+
+SELECT
+    CustomerID,
+    OrderDate,
+    Amount,
+    SUM(Amount)
+    OVER(
+        PARTITION BY CustomerID
+        ORDER BY OrderDate
+    ) AS RunningTotal
+FROM Orders;
+
+
+Q3. Har department ka running salary total dikhao.
+
+SELECT 
+	DeptID,
+	DeptName,
+	Salary,
+	SUM(Salary) 
+	OVER(PARTITION BY DeptID ORDER BY Salary) as total_sales
+FROM Employee
+
+
+Q4. Har month tak kitni cumulative sales hui?
+
+SELECT 
+	EmpID,
+	EmpName,
+	Date
+	Amount,
+	SUM(Amount) 
+	OVER(PARTITION BY month(Date) ORDER BY Amount) as total_sales
+FROM Employee
+---------------------------------------
+
+WITH MonthlySales AS
+(
+    SELECT
+        MONTH(OrderDate) AS MonthNo,
+        SUM(Amount) AS MonthlySales
+    FROM Sales
+    GROUP BY MONTH(OrderDate)
+)
+
+SELECT *,
+       SUM(MonthlySales)
+       OVER(ORDER BY MonthNo) AS RunningTotal
+FROM MonthlySales;
+
+================================================================
+
+Q5 ⭐⭐ (Azure Interview)
+FactSales
+(CustomerID, OrderDate, Amount)
+Har customer ka running revenue nikalo.
+
+SELECT
+    CustomerID,
+    OrderDate,
+    Amount,
+    SUM(Amount)
+    OVER(
+        PARTITION BY CustomerID
+        ORDER BY OrderDate
+    ) AS RunningRevenue
+FROM FactSales;
+
+====================================================================
+
+Conditional Aggregation
+----------------------------
+
+SUM(
+CASE
+WHEN Condition
+THEN Column
+ELSE 0
+END
+)
+
+==============================
+Sales Table
+Customer	Category		Amount
+Yash	Electronics	50000
+Yash	Grocery		3000
+Aman	Electronics	45000
+Rahul	Furniture		12000
+Aman	Grocery		5000
+
+Ek hi query me batao:
+---------------------
+Electronics Total
+Grocery Total
+Furniture Total
+
+SELECT SUM(
+	CASE
+		WHEN Category = 'Electronics'
+	THEN Amount
+	ELSE 0
+	END
+)as Electronics,
+
+SELECT SUM(
+	CASE
+		WHEN Category = 'Furniture'
+	THEN Amount
+	ELSE 0
+	END
+)as Furniture,
+
+SELECT SUM(
+	CASE
+		WHEN Category = 'Grocery'
+	THEN Amount
+	ELSE 0
+	END
+)as Grocery
+
+
+
+=====================================
+
+Q1. Electronics products ki total sales.
+
+SELECT
+    SUM(
+        CASE
+            WHEN Category = 'Electronics'
+            THEN Amount
+            ELSE 0
+        END
+    ) AS Electronics
+FROM Sales;
+
+
+
+Q2. Completed orders ka total revenue.
+
+SELECT SUM(
+	CASE
+		WHEN OrderSatus = 'Completed'
+	THEN Amount
+	ELSE 0
+	END
+)as Total_Revenue
+FROM Orders
+
+Q3
+
+Har customer ke liye:
+
+Electronics Spend
+Grocery Spend
+
+Output
+Customer		Electronics	Grocery
+
+SELECT
+    Customer,
+
+    SUM(
+        CASE
+            WHEN Category = 'Electronics'
+            THEN Amount
+            ELSE 0
+        END
+    ) AS Electronics,
+
+    SUM(
+        CASE
+            WHEN Category = 'Grocery'
+            THEN Amount
+            ELSE 0
+        END
+    ) AS Grocery
+
+FROM Sales
+GROUP BY Customer;
+
+---------------------------------------------------
+
+Q4 ⭐Ek hi query me batao:
+
+Sales >10000
+Sales <=10000
+
+SELECT
+
+SUM(
+  CASE
+     WHEN Amount >10000
+     THEN Amount
+  ELSE 0
+  END
+) AS Above10000,
+
+SUM(
+  CASE
+    WHEN Amount<=10000
+    THEN Amount
+  ELSE 0
+  END
+) AS Below10000
+
+FROM Sales;
+
+
+Q5 ⭐⭐ (Azure)
+
+FactSales
+----------------
+CustomerID
+OrderStatus
+Amount
+
+Har customer ka:
+
+Completed Revenue
+Pending Revenue
+Cancelled Revenue
+
+Ek hi query me.
+
+
+
+SELECT
+CustomerID,
+SUM(
+  CASE
+    WHEN OrderStatus='Completed'
+    THEN Amount
+  ELSE 0
+  END
+) AS CompletedRevenue,
+
+SUM(
+  CASE
+    WHEN OrderStatus='Pending'
+    THEN Amount
+  ELSE 0
+END
+) AS PendingRevenue,
+
+SUM(
+  CASE
+    WHEN OrderStatus='Cancelled'
+    THEN Amount
+  ELSE 0
+END
+) AS CancelledRevenue
+
+FROM FactSales
+GROUP BY CustomerID;
+
+==============================
+
+SELECT Customer, SUM(
+	CASE WHEN Sex = 'Male'
+	THEN Amount
+	ELSE 0
+	END
+)as Male_Sales,
+
+SUM(
+	CASE WHEN Sex = 'Female'
+	THEN Amount
+	ELSE 0
+	END
+)
+FROM Sales
+GROUP BY Customer
+
+==============================================
+
+PIVOT Table 
+---------------
+
+| Customer | Electronics | Grocery | Furniture |
+| -------- 	| ----------:      | ------:     | --------:   |
+| Yash     	|       50000      |    3000    |         0       |
+| Aman     |       45000       |       0        |     12000  |
+| Rahul    |           0             |    5000    |         0      |
+
+
+SELECT * FROM(
+	SELECT  
+		Customer,
+		Category,
+		Amount
+	FROM Sales
+) as SourceTable
+
+PIVOT
+(
+	SUM(Amount)
+
+	FOR Category IN
+	(
+		Electronics,
+		Grocery,
+		Furniture
+	)
+) AS PivotTables;
+
+
+=========================================
+
+
+Q1
+
+Table
+|Customer|Gender|Amount|
+
+Output
+|Customer|Male|Female|
+
+SELECT * FROM(
+	SELECT 
+		Customer,
+		Gender
+	FROM Customer_Table
+) as SourceTable
+
+PIVOT(
+	SUM(Amount)
+
+	FOR  Gender IN
+	(
+		Male,
+		Female
+	)	
+)AS PivotTables
+
+-----------------------------------------------
+Q2
+
+Table
+|Product|Year|Sales|
+
+Output
+|Product|2023|2024|2025|
+
+SELECT * FROM
+(
+	SELECT
+		Product,
+		Year,
+		Sales
+	FROM Table1
+)AS Source_Table
+
+PIVOT
+(
+	SUM(Sales)
+
+	FOR Year IN(
+		[2023],
+		[2024],
+		[2025]
+	)
+)AS Pivot_Table
+
+Q3
+
+Table
+|Employee|Department|Salary|
+
+Output
+|Employee|IT|HR|Finance|
+
+SELECT * FROM
+(
+	SELECT
+		Employee,
+		Department,
+		Salary
+	FROM Table1
+)as SourceTable
+
+PIVOT(
+	SUM(Salary)
+
+	FOR Department IN
+	(
+		IT,
+		HR
+	)
+)as PivotTable
+
+
+
+Q4 ⭐ Azure
+
+FactSales
+|CustomerID|Status|Amount|
+
+Output
+|CustomerID|Completed|Pending|Cancelled|
+
+
+SELECT * FROM(
+
+	SELECT
+		CustomerID,
+		Status,
+		Amount
+	FROM FactSales
+)AS SourceTable
+
+PIVOT(
+	SUM(Amount)
+	FOR Status IN(
+		Completed,
+		Pending
+	)
+
+)AS PivotTable
+
+
+======================================
+
+
+SELECT
+    Name,
+    Salary + COALESCE(Bonus,0) AS TotalIncome
+FROM Table1;
+
+
+SELECT
+	Name,
+	Salary + Coalesce(Bonus,0) AS TotalIncome
+FROM Table1;
