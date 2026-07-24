@@ -1,0 +1,449 @@
+📝 Level 1 Practice (Sirf INNER JOIN)
+
+Customers
+| CustomerID | CustomerName | City |
+
+Orders
+| OrderID | CustomerID | Amount |
+
+Solve these:
+Customer Name aur OrderID dikhao.
+	SELECT c.CustomerName, o.OrderID
+	FROM Customers c
+	JOIN Orders o
+	ON c.CustomerID = o.CustomerID
+
+City aur Amount dikhao.
+	SELECT c.City, o.Amount
+	FROM Customers c
+	JOIN Orders o
+	ON c.CustomerID = o.CustomerID
+
+Customer Name, City aur Amount dikhao.
+	SELECT c.CustomerName,c.City ,o.Amount
+	FROM Customers c
+	JOIN Orders o
+	ON c.CustomerID = o.CustomerID
+
+Sirf un customers ko dikhao jinhone order diya hai.
+	SELECT c.CustomerName
+	FROM Customers c
+	JOIN Orders o
+	ON c.CustomerID = o.CustomerID;
+
+
+
+======================================
+
+Table
+-------
+
+Customers
+| CustomerID | CustomerName | City |
+
+Orders
+| OrderID | CustomerID | Amount |
+
+Left Join
+----------
+
+Sab customers aur unke orders dikhao, even agar kisi customer ne order na diya ho.
+	SELECT
+	    c.CustomerName,
+	    o.OrderID
+	FROM Customers c
+	LEFT JOIN Orders o
+	ON c.CustomerID = o.CustomerID;
+
+
+==================================
+
+Batao sirf logic (query bhi likh sakte ho):
+
+Sirf un customers ko dikhao jinhone koi order nahi diya.
+	SELECT c.Name
+	FROM Customers c
+	LEFT JOIN Orders o
+	ON c.CustomerID = o.CustomerID
+	WHERE o.OrderID IS NULL;
+
+Kitne customers ne order nahi diya?
+	SELECT  c.Name
+	FROM Customers c
+	LEFT JOIN Orders o
+	ON c.CustomerID = o.CustomerID	
+	WHERE .OrderID IS NULL
+
+Sab customers aur unka total order amount dikhao (jinhone order nahi diya unka amount NULL ya 0 ho).
+
+	SELECT
+	    c.Name,
+	    COALESCE(SUM(o.Amount), 0) AS TotalAmount
+	FROM Customers c
+	LEFT JOIN Orders o
+	ON c.CustomerID = o.CustomerID
+	GROUP BY c.Name;
+
+====================================
+
+Level 3
+Sab customers aur unke total orders (count) dikhao.
+	SELECT c.Customer, COUNT(o.OrderID) as Total_Orders
+	FROM Customer c
+	LEFT JOIN Orders o
+	ON c.CustomerID = o.CustomerID
+	GROUP BY c.Customer
+
+Jin customers ne 2 se zyada orders diye hain unke naam dikhao.
+	SELECT c.Customer,SUM(o.OrderID) as Order_Count
+	FROM Customers c
+	LEFT JOIN Orders o
+	ON c.CustomerID = o.CustomerID
+	GROUP BY c.Customer
+	HAVING Order_Count > 2
+
+Sab customers aur unka latest order amount dikhao.
+	SELECT c.Customer,MAX(o.OrderID)as Latest_Order 
+	FROM Customer c
+	LEFT JOIN Orders o
+	ON c.CustomerID = o.CustomerID
+	GROUP BY c.Customer
+
+=====================================
+
+Questions
+
+RIGHT JOIN
+===============================
+Sab orders aur customer names dikhao.
+	SELECT
+	    c.CustomerName,
+	    o.OrderID
+	FROM Customers c
+	RIGHT JOIN Orders o
+	ON c.CustomerID = o.CustomerID;
+
+Sirf wo orders dikhao jinka customer exist nahi karta.
+	SELECT
+	    o.OrderID
+	FROM Customers c
+	RIGHT JOIN Orders o
+	ON c.CustomerID=o.CustomerID
+	WHERE c.CustomerID IS NULL;	
+
+Total orders kitne hain (RIGHT JOIN use karke).
+	SELECT
+	COUNT(o.OrderID) AS TotalOrders
+	FROM Customers c
+	RIGHT JOIN Orders o
+	ON c.CustomerID=o.CustomerID;
+
+======================================
+FULL OUTER JOIN
+Sab customers aur orders dikhao.
+	SELECT c.CustomerName, o.OrdersName
+	FROM Customer c
+	FULL OUTER JOIN Orders o
+	ON c.CustomerID = o.CustomerID
+
+
+Customers jinke orders nahi hain.
+	SELECT c.CustomerName
+	FROM Customer c
+	FULL OUTER JOIN Orders o
+	ON c.CustomerID = o.CustomerID
+	WHERE o.OrderID IS NULL
+
+Orders jinka customer nahi hai.
+	SELECT o.OrdersName
+	FROM Customer c
+	FULL OUTER JOIN Orders o
+	ON c.CustomerID = o.CustomerID
+	WHERE c.CustomerID IS NULL
+
+Total unmatched records kitne hain?
+	SELECT
+	COUNT(*) AS Unmatched
+	FROM Customers c
+	FULL OUTER JOIN Orders o
+	ON c.CustomerID=o.CustomerID
+	WHERE c.CustomerID IS NULL
+	   OR o.OrderID IS NULL;
+
+SELECT e.Name as Employee, m.Name as Manager
+FROM Employee e
+SELF JOIN Employee m
+ON e.ManagerID = m.EmpID
+
+
+========================================
+
+Self Join
+-----------
+
+⭐ Level 1 Practice
+
+Employee table hi use karna.
+
+Q1. Employee Name aur Manager Name dikhao.
+
+	SELECT e.Name as EmployeeName, m.Name as ManagerName
+	FROM Employee e
+	LEFT JOIN Employee m
+	ON e.ManagerID = m.EmpID
+
+Q2. Sirf un employees ko dikhao jinka manager hai.
+
+	SELECT e.EmployeeName, m.ManagerName
+	FROM Employee e
+	JOIN Employee m
+	ON e.ManagerID = m.EmpID
+
+(Hint:)
+
+Manager NULL nahi hona chahiye.
+
+Q3. Sirf managers ke naam dikhao.
+
+Hint:
+
+Jo log kisi aur ke
+
+ManagerID
+
+me aa rahe hain.
+
+Ye thoda sochne wala hai. 😄
+
+	SELECT DISTINCT m.Name as ManagerName
+	FROM Employee e
+	JOIN Employee m
+	ON e.ManagerID = m.EmpID
+
+
+Q4. Jin employees ka manager nahi hai unke naam dikhao.
+
+	SELECT e.EmployeeName
+	FROM Employee e
+	SELF JOIN Employee m
+	ON e.ManagerID = m.EmpID
+	WHERE e.ManagerID IS NULL
+
+Q5 (Interview Favourite)
+Employee Name, Manager Name aur Manager ID dikhao.
+
+	SELECT e.Name as EmployeeName, m.Name as ManagerName, m.ManagerID
+	FROM Employee e
+	LEFT JOIN Employee m
+	ON e.ManagerID = m.EmpID
+
+=========================================
+
+Multiple JOINs
+
+--------------------------------------------------------
+
+Scenario
+----------
+
+Project Scenario (E-Commerce)
+
+Hum 4 tables use karenge.
+
+Customers
+-------------
+CustomerID	CustomerName	City
+1		Yash		Delhi
+2		Aman		Mumbai
+3		Rahul		Pune
+
+Orders
+---------
+OrderID	CustomerID	ProductID	Amount
+101	1		11	500
+102	1		12	800
+103	2		13	700
+
+Products
+-----------
+ProductID	ProductName	CategoryID
+11	Laptop		101
+12	Mouse		102
+13	Keyboard		102
+
+Categories
+------------
+CategoryID	CategoryName
+101		Electronics
+102		Accessories
+
+-------------------------------------------------------
+Question padho:
+
+Customer Name, Product Name aur Amount dikhao.
+
+Ab identify karo.
+
+Column		Table
+------------------------------------
+CustomerName	Customers
+ProductName	Products
+Amount		Orders
+
+
+SELECT c.CustomerName, p.ProductsName, o.Amount
+FROM Customers c
+JOIN Orders o
+ON c.CustomerID = o.CustomerID
+JOIN Products p
+ON o.ProductsID = p.ProductsID
+
+Question - Customer Name, Product Name, Category Name aur Amount dikhao.
+
+SELECT c.CustomerName, p.ProductsName, o.Amount,cat.CategoryName
+FROM Customers c
+JOIN Orders o
+ON c.CustomerID = o.CustomerID
+JOIN Products p
+ON o.ProductsID = p.ProductsID
+JOIN Categories cat
+ON p.CategoryID = cat.CategoryID
+
+=====================================
+
+⭐ Level 1 (Real Project)
+Q1. Customer Name, Product Name aur Amount dikhao.
+
+	SELECT
+		    c.CustomerName,
+		    p.ProductName,
+		    o.Amount
+	FROM Customers c
+	JOIN Orders o
+	ON c.CustomerID = o.CustomerID
+	JOIN Products p
+	ON o.ProductID = p.ProductID;	
+
+Q2. Customer Name, Category Name aur Amount dikhao.
+
+	SELECT c.CustomerName,cat.CategoryName,o.Amount
+	FROM Customers c
+	JOIN Orders o
+	ON c.CustomerID = o.CustomerID
+	JOIN Products p
+	ON o.ProductsID = p.ProductsID
+	JOIN Categories cat
+	ON p.CategoryID = cat.CategoryID
+
+Q3 Customer Name, City aur Product Name dikhao.
+
+	SELECT c.CustomerName,c.City,p.ProductName
+	FROM Customers c
+	JOIN Orders o
+	ON c.CustomerID = o.CustomerID
+	JOIN Products p
+	ON o.ProductsID = p.ProductsID
+
+Q4 Category-wise total sales.
+
+	SELECT cat.CategoryName,SUM(o.Amount) as Total_Sales
+	FROM Orders o
+	JOIN Products p
+	ON 0.productID = p.productID
+	JOIN Categories cat
+	ON p.categoryID = cat.catergoryID
+	GROUP BY cat.CategoryName
+
+
+👉 Hint:
+
+GROUP BY
+
+Q5. Customer-wise total spending.
+
+	SELECT c.CustomerName,SUM(o.Amount) as Total_sales
+	FROM Customer c
+	JOIN Orders o
+	ON c.CustomerID = o.CustomerID
+	GROUP BY c.CustomerName
+
+👉 Hint:
+
+GROUP BY
+
+Q6. Electronics category ki total sales.
+
+	SELECT cat.CategoriesName, p.ProductID, SUM(o.Amount) as Total_Sales
+	FROM CategoriesName cat
+	JOIN Products p
+	ON cat.CategoryID = p.CategoryID
+	JOIN Orders o
+	ON p.productID = o.ProductID
+	WHERE Category == 'Electronics'
+
+	SELECT
+		    SUM(o.Amount) AS TotalSales
+	FROM Categories cat
+	JOIN Products p
+	ON cat.CategoryID = p.CategoryID
+	JOIN Orders o
+	ON p.ProductID = o.ProductID
+	WHERE cat.CategoryName = 'Electronics';
+
+👉 Hint:
+
+WHERE
+
+Q7 (Interview Favourite ⭐⭐⭐)
+
+Top 3 customers by spending.
+
+	SELECT c.CustomerName, SUM(o.Amount) as Spend
+	FROM Customer c
+	JOIN Orders o
+	ON c.CustomerID = o.CustomerID
+	GROUP BY c.CustomerName
+	ORDER BY SUM(o.Amount) DESC
+	LIMIT 3
+
+
+
+👉 Hint:
+
+GROUP BY
+SUM
+ORDER BY
+LIMIT
+
+===============================================================
+
+SELECT
+↓
+FROM
+↓
+JOIN
+↓
+WHERE (optional)
+↓
+GROUP BY (optional)
+↓
+HAVING (optional)
+↓
+ORDER BY (optional)
+↓
+LIMIT (optional)
+
+===================================================================
+
+Interviewer pooche
+
+Fact table kya hoti hai?
+
+Fact table contains measurable business data (Amount, Quantity, Revenue, Profit) and foreign keys that connect to dimension tables.
+
+-----------------------------------------
+
+Dimension table kya hoti hai?
+
+Dimension tables store descriptive information like Customer Name, Product Name, Date, Store, City, Category.
+
