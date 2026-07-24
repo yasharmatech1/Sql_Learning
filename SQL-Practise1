@@ -1,0 +1,313 @@
+SQL
+=====
+
+
+Practice Plan (Jaise PySpark kiya tha)
+
+Main bhi SQL isi style me karwaunga.
+
+Level 1
+Customer-wise total sales
+	Select Customer, SUM(Amount) as total_sales from Customer Group By Customer
+
+Customer-wise average sales
+	SELECT Customer, AVG(Amount) as Avg_Sales FROM Customer GROUP BY Customer
+
+Customer-wise maximum sale
+	SELECT Customer, MAX(Amount) as Max_Sales FROM Customer GROUP BY Customer
+
+Customer-wise minimum sale
+	SELECT Customer, MIN(Amount) as Min_Sales FROM Cutomer GROUP BY Customer
+
+Customer-wise order count
+	SELECT Customer, COUNT(Amount) as Order_Count FROM Customer GROUP BY Customer
+--------------------------------------
+Level 2
+State-wise total sales
+	SELECT State, SUM(AMOUNT) as Total_Sales FROM Customer GROUP BY State
+
+Product-wise average
+	SELECT Product, AVG(AMOUNT) as Ave FROM Customer GROUP BY Product
+
+State + Product wise total
+	SELECT State,Product,SUM(AMOUNT) as Total FROM Customer GROUP BY State,Product
+
+Level 3
+India ki total sales
+	SELECT SUM(sales) as Total_sales FROM sales WHERE country = 'India'
+
+Sales >1000 ka total
+	SELECT SUM(Sales) AS Total
+	FROM Sales
+	WHERE Sales > 1000;
+
+Electronics ki average sales
+	SELECT AVG(sales) as Average_Sales FROM Sales WHERE Category = 'Electronics'
+
+
+Delhi me Product-wise total sales.
+
+	SELECT
+		    Product,
+    		SUM(Sales) AS TotalSales
+	FROM Sales_Table
+	WHERE State = 'Delhi'
+	GROUP BY Product;
+
+India me Customer-wise average sales.
+	
+SELECT
+    Customer,
+    AVG(Sales) AS AvgSales
+FROM Sales_Table
+WHERE Country = 'India'
+GROUP BY Customer;
+
+Sales > 500 wali orders ka maximum sale.
+	SELECT ORDER_ID, MAX(Sales) as Max_Sales FROM Sales_Table WHERE Sales>500
+
+---------------------------------------------------------------------------
+
+SELECT
+
+Jo column aggregate ke andar nahi hai
+
+↓
+
+Wahi GROUP BY me bhi hona chahiye.
+---------------------------------------------------------------------------
+
+
+
+Level 4
+Top 5 customers
+	SELECT
+		Customer,
+		SUM(Sales) as Total_Sales
+	FROM	Sales_Table
+	GROUP BY Customer
+	ORDER BY Total_Sales DESC
+	LIMIT 5
+
+Top 3 states
+	SELECT State, SUM(Sales) as Total
+	FROM Sales_table
+	GROUP BY State
+	ORDER BY Total Desc
+	LIMIT 3
+
+Highest revenue product
+	SELECT Product,SUM(Sales) as Revenue
+	FROM Sales_table
+	GROUP BY product
+	ORDER BY Revenue DESC
+	LIMIT 1	
+
+Customer with highest spending
+	SELECT Customer,SUM(Sales) as Spend
+	FROM Sales_table
+	GROUP BY Customer
+	ORDER BY Spend DESC
+	LIMIT 1
+
+Question
+
+↓
+
+Filter?
+
+↓
+
+Group By?
+
+↓
+
+Aggregation?
+
+↓
+
+Sort?
+
+↓
+
+Top/Bottom?
+
+================================================================
+
+Having
+
+----------------------------------------------------------
+
+SELECT Cutomers, SUM(Sales) as Total_Sales
+FROM Sales_Table
+Group BY Customer
+HAVING Total_Sales > 500
+
+SELECT Customer, SUM(Sales) as Total_Sales
+FROM Customer_Table
+WHERE Country == 'India'
+GROUP BY 'Customer'
+HAVING Total_Sales > 1000
+
+SELECT State, AVG(Sales) as Average_Sales
+FROM Sales_table
+GROUP BY State
+HAVING Average_Sales > 500
+
+SELECT Product, COUNT(OrderID) as Order
+FROM Product_Sales
+GROUP BY Product
+HAVING Order>10
+
+SELECT Customer, MIN(Sales) as Minimum
+FROM Sales_table
+GROUP BY Customer
+HAVING Minimum < 100
+
+
+WHERE + HAVING
+
+SELECT Customer, SUM(Sales) as Total_Sales
+FROM Sales_Table
+WHERE Country = 'India'
+GROUP BY Customer
+HAVING Total_Sales > 5000
+
+================================================================
+
+Ek Last Trick (Ye Interview me bahut kaam aayegi)
+
+Jab bhi question padho, pehle ye identify karo:
+
+Condition kis par lag rahi hai?
+
+Agar condition original column par hai → WHERE
+
+Example:
+
+Country = India
+State = Delhi
+Sales > 500 (row level)
+
+Agar condition SUM / AVG / COUNT / MAX / MIN par hai → HAVING
+
+Example:
+
+Total Sales > 1000
+Average Sales > 500
+Orders > 10
+
+================================================
+
+Level 1
+Customer jinki total sales > 1000.
+	SELECT Customer, SUM(Sales) as Total_Sales
+	FROM Sales_table
+	GROUP BY Customer
+	HAVING SUM(Sales)>1000 
+
+State jinki average sales > 500.
+	SELECT State, AVG(Sales) as Average_Sales
+	FROM Sales_Table
+	GROUP BY State
+	HAVING AVG(Sales) > 500
+
+Product jinke orders > 10.
+	SELECT Product, COUNT(OrderID) as Order
+	FROM Product_table
+	GROUP BY Product
+	HAVING COUNT(OrderID) > 10
+
+Category jinki maximum sale > 2000.
+	SELECT Category, MAX(Sale) as Maximum_Sales
+	FROM Sales_Table
+	GROUP BY Category
+	HAVING MAX(Sale)>2000
+
+Customer jinki minimum sale < 100.
+	SELECT Customer, MIN(Sale) as Minimum_Sale
+	FROM Sale_table
+	GROUP BY Customer
+	HAVING MIN(Sale) < 100
+
+-----------------------------------------------------------------------------
+Level 2
+India ke customers jinki total sales > 1000.
+	SELECT Customer, SUM(sales) as Total_sales
+	FROM Sales_Table
+	WHERE Country = 'India'
+	GROUP BY Customer
+	HAVING SUM(sales)>1000
+
+Delhi ke products jinki average sale > 500.
+	SELECT Products, AVG(Sale) as Avg_sale
+	FROM Sales_Table
+	WHERE State = 'Delhi'
+	GROUP BY Products
+	HAVING AVG(Sale)>500
+
+Electronics category ke products jinke orders > 20.
+	SELECT
+	    Product,
+	    COUNT(OrderID) AS Orders
+	FROM Sales_Table
+	WHERE Category = 'Electronics'
+	GROUP BY Product
+	HAVING COUNT(OrderID) > 20;
+
+
+Mumbai ke customers jinki maximum sale > 1000.
+	SELECT Customer, MAX(Sale) as Max_Value
+	FROM Customer_table
+	WHERE State = 'MUMBAI'
+	GROUP BY Customer
+	HAVING MAX(Sale) > 1000
+
+
+USA ke states jinka revenue > 50000.
+	SELECT State, SUM(Sales) as Revenue
+	FROM Sales_Table
+	WHERE Country = 'USA'
+	GROUP BY State
+	HAVING SUM(Sales) > 50000
+
+
+Products jinki total sales 10000 se zyada hai, unme se Top 5 products dikhao.
+	SELECT Product, SUM(Sales) as Total_Sales
+	FROM Sales_Table
+	GROUP BY Product
+	HAVING SUM(Sales) > 10000
+	ORDER BY Total_Sales DESC
+	LIMIT 5
+
+
+SELECT
+
+FROM
+
+WHERE
+
+GROUP BY
+
+HAVING
+
+ORDER BY
+
+LIMIT
+
+===================================================
+
+Bring (FROM)
+↓
+Filter (WHERE)
+↓
+Group (GROUP BY)
+↓
+Filter Groups (HAVING)
+↓
+Show (SELECT)
+↓
+Sort (Order BY)
+↓
+Take Top (Limit)
+
